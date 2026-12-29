@@ -1,11 +1,13 @@
+import os
 from collections import defaultdict, deque
-import pandas as pd
-import networkx as nx
-import matplotlib.pyplot as plt
 from itertools import combinations
 
 import matplotlib
-matplotlib.use('Agg')  # Non-interactive backend for Flask
+matplotlib.use('Agg')  # Non-interactive backend for Flask; must be set before pyplot is imported
+
+import matplotlib.pyplot as plt  # noqa: E402
+import networkx as nx  # noqa: E402
+import pandas as pd  # noqa: E402
 
 # ---------------------------
 # Data Loading
@@ -42,10 +44,12 @@ def build_graph(transactions):
 def most_common_with(item, adjacency_list, top_n=6):
     """
     Return top N items most frequently bought with the given item.
+    The item itself is excluded (repeat purchases of one item are not a recommendation).
     """
     if item not in adjacency_list:
         return []
-    return sorted(adjacency_list[item].items(), key=lambda x: x[1], reverse=True)[:top_n]
+    related = [(other, count) for other, count in adjacency_list[item].items() if other != item]
+    return sorted(related, key=lambda x: x[1], reverse=True)[:top_n]
 
 def bfs_related_items(start_item, adjacency_list, max_depth=2):
     """
@@ -90,8 +94,6 @@ def visualize_item_network_subgraph(adjacency_list, nodes, filename='static/imag
     Generate and save a circular network graph of co-purchased items.
     Includes self-loops styled as arcs, with all nodes light blue.
     """
-    import networkx as nx
-    import matplotlib.pyplot as plt
 
     # Build graph
     G = nx.Graph()
@@ -102,6 +104,10 @@ def visualize_item_network_subgraph(adjacency_list, nodes, filename='static/imag
 
     if len(G.nodes) == 0:
         return None
+
+    os.makedirs(os.path.dirname(os.path.abspath(filename)), exist_ok=True)
+
+    plt.figure(figsize=(10, 8))
 
     # Circular layout for symmetry
     pos = nx.circular_layout(G)
@@ -126,7 +132,7 @@ def visualize_item_network_subgraph(adjacency_list, nodes, filename='static/imag
     # Draw self-loops as arcs
     if loop_edges:
         nx.draw_networkx_edges(G, pos, edgelist=loop_edges,
-                               connectionstyle="arc3,rad=0.3",
+                               connectionstyle="arc3,rad=0.3", arrows=True,
                                edge_color='gray', alpha=0.6, width=2)
 
     # Labels: show item name and self-loop count if present

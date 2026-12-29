@@ -1,0 +1,5 @@
+2026-12-29 20:56:58,590 [INFO] Request received. Mode: None, Item: '', Limit: 6, Bundle size: 2
+2026-12-29 20:56:58,598 [INFO] Request received. Mode: individual, Item: 'whole milk', Limit: 3, Bundle size: 2
+2026-12-29 20:56:58,993 [INFO] Request received. Mode: individual, Item: 'whole mlk', Limit: 6, Bundle size: 2
+2026-12-29 20:56:58,995 [INFO] Request received. Mode: bundled, Item: '', Limit: 3, Bundle size: 2
+2026-12-29 20:56:59,351 [INFO] Request received. Mode: bundled, Item: '', Limit: 12, Bundle size: 2
